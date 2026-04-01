@@ -1,0 +1,31 @@
+# Dependências e ferramentas
+vendor/
+node_modules/
+composer.lock
+
+# Configuração sensível — NUNCA commitar credenciais reais
+# db.php contém usuário/senha do banco. Se for produção, use variáveis de ambiente.
+# Para desenvolvimento local, ok commitar. Para produção, adicione db.php aqui.
+
+# Cache e logs do PHP
+*.log
+*.cache
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Uploads (se existir futuramente)
+uploads/
+storage/
+
+# Arquivos de ambiente
+.env
+.env.local
