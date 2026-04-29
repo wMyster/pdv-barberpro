@@ -1,23 +1,8 @@
 <?php
-/**
- * agendamentos/index.php — Listagem de todos os agendamentos com JOIN triplo.
- *
- * LÓGICA:
- *  - Filtros por data e status via $_GET (sem interpolação: bind parameters).
- *  - CPF mascarado na listagem, conforme exigência LGPD.
- *  - ORDER BY data DESC, horario ASC: mais recentes primeiro, mais cedo no topo.
- */
-
 declare(strict_types=1);
-session_start();
 require_once __DIR__ . '/../db.php';
 
 $db = getDB();
-
-// Gera CSRF
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
 
 // --- Filtros ---
 $filtroData   = $_GET['data']   ?? '';

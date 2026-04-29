@@ -1,19 +1,14 @@
 <?php
 declare(strict_types=1);
-session_start();
 require_once __DIR__ . '/../db.php';
 
 $db = getDB();
-if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
 $msg = $_SESSION['msg'] ?? null;
 unset($_SESSION['msg']);
 
 $clientes = $db->query("SELECT id_cliente, nome, cpf, telefone FROM cliente ORDER BY nome")->fetchAll();
 
-/**
- * CPF mascarado (LGPD). Apenas 3 dígitos centrais visíveis.
- */
 function mascaraCpf(string $cpf): string {
     $cpf = preg_replace('/\D/', '', $cpf);
     if (strlen($cpf) !== 11) return '***.***.***-**';

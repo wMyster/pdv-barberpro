@@ -1,10 +1,8 @@
 <?php
 declare(strict_types=1);
-session_start();
 require_once __DIR__ . '/../db.php';
 
 $db = getDB();
-if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
 $erros = [];
 $cliente = ['id_cliente' => '', 'nome' => '', 'cpf' => '', 'telefone' => ''];
@@ -94,12 +92,11 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="cpf">CPF * <span style="color:var(--text-muted);font-weight:400">(dado sensível — LGPD)</span></label>
+        <label class="form-label" for="cpf">CPF *</label>
         <input type="text" name="cpf" id="cpf" class="form-control" data-mask="cpf"
                value="<?= htmlspecialchars($cliente['cpf']) ?>"
                placeholder="000.000.000-00" maxlength="14" required
                autocomplete="off">
-        <span class="form-hint">🔒 Armazenado de forma protegida.</span>
       </div>
 
       <div class="form-group">

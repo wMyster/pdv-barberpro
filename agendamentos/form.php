@@ -1,24 +1,8 @@
 <?php
-/**
- * agendamentos/form.php — Criar e editar agendamentos.
- *
- * LÓGICA:
- *  - Se $_GET['id'] existir: modo edição (pre-populate do formulário).
- *  - Cliente, Barbeiro e Serviço são carregados dinamicamente do banco.
- *  - Validação server-side antes de qualquer escrita.
- *  - CPF do cliente nunca é exibido nesta tela (apenas nome).
- */
-
 declare(strict_types=1);
-session_start();
 require_once __DIR__ . '/../db.php';
 
 $db = getDB();
-
-// Gera CSRF
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
 
 // --- Listas dinâmicas do banco ---
 $clientes  = $db->query("SELECT id_cliente, nome FROM cliente ORDER BY nome")->fetchAll();

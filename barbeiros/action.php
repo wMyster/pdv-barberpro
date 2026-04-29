@@ -1,10 +1,8 @@
 <?php
 declare(strict_types=1);
-session_start();
 require_once __DIR__ . '/../db.php';
 
 $db = getDB();
-if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { header('Location: /barberpro/barbeiros/'); exit; }
 if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')) {
     $_SESSION['msg'] = ['tipo'=>'danger','texto'=>'Requisição inválida.'];

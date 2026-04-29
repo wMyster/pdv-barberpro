@@ -29,10 +29,10 @@ Sistema MVP de gestão de barbearia em PHP + MySQL, rodando sobre XAMPP.
 git clone https://github.com/wMyster/pdv-barberpro.git
 ```
 
-**Recomendação para Windows:** Para manter seus repositórios organizados (ex: em `C:\GitHub`), não mova os arquivos para dentro do XAMPP. Em vez disso, crie um *link simbólico* (Junction) no PowerShell (como Administrador):
+**Recomendação para Windows:** Para manter seus repositórios organizados (ex: em `C:\Users\wmyst\Documentos\Projetos Programação`), não mova os arquivos para dentro do XAMPP. Em vez disso, crie um *link simbólico* (Junction) no PowerShell (como Administrador):
 
 ```powershell
-New-Item -ItemType Junction -Path "C:\xampp\htdocs\barberpro" -Target "C:\Caminho\Da\Sua\Pasta\barberpro"
+New-Item -ItemType Junction -Path "C:\xampp\htdocs\barberpro" -Target "C:\Users\wmyst\Documentos\Projetos Programação\barberpro"
 ```
 *(Alternativamente, você pode ignorar isso e clonar direto dentro de `C:\xampp\htdocs\barberpro`)*
 

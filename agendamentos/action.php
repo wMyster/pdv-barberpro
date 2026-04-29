@@ -1,29 +1,10 @@
 <?php
-/**
- * agendamentos/action.php — Processa ações POST (confirmar, cancelar, deletar).
- *
- * SEGURANÇA:
- *  - Só aceita POST. GET redirecionado.
- *  - CSRF token validado antes de qualquer operação no banco.
- *  - id_agendamento validado como inteiro positivo (FILTER_VALIDATE_INT).
- *  - Prepared statement: sem interpolação de dado externo na query.
- *  - Redireciona com header() após ação — padrão PRG (Post/Redirect/Get),
- *    que evita reenvio duplo do formulário ao pressionar F5.
- */
-
 declare(strict_types=1);
-session_start();
 require_once __DIR__ . '/../db.php';
 
-// Só aceita POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: /barberpro/agendamentos/');
     exit;
-}
-
-// Gera CSRF token se não existir
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 // Valida CSRF
@@ -88,5 +69,8 @@ try {
 
 $_SESSION['msg'] = $msg;
 $redirect = $_POST['redirect'] ?? '/barberpro/agendamentos/';
+if (strpos($redirect, '/barberpro/') !== 0) {
+    $redirect = '/barberpro/agendamentos/';
+}
 header('Location: ' . filter_var($redirect, FILTER_SANITIZE_URL));
 exit;
