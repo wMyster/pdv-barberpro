@@ -40,8 +40,8 @@ $sucesso = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // CSRF
-    if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')) {
-        $erros[] = 'Requisição inválida. Recarregue a página.';
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+        $erros[] = 'Requisição inválida (CSRF). Recarregue a página.';
     } else {
         $dados = [
             'id_cliente'       => filter_input(INPUT_POST, 'id_cliente',  FILTER_VALIDATE_INT),
@@ -67,9 +67,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erros[] = 'Status inválido.';
         }
 
+        // Validação de expediente
         if (empty($erros)) {
             try {
-                $idPost = filter_input(INPUT_POST, 'id_agendamento', FILTER_VALIDATE_INT);
+                $cfgStmt = $db->query("SELECT chave, valor FROM configuracao WHERE chave IN ('inicio_expediente', 'fim_expediente')");
+                $cfgs = [];
+                while ($row = $cfgStmt->fetch()) {
+                    $cfgs[$row['chave']] = $row['valor'];
+                }
+                $inicioExp = $cfgs['inicio_expediente'] ?? '08:00';
+                $fimExp = $cfgs['fim_expediente'] ?? '20:00';
+
+                if ($dados['horario'] < $inicioExp || $dados['horario'] > $fimExp) {
+                    $erros[] = "O horário deve estar dentro do expediente comercial ({$inicioExp} às {$fimExp}).";
+                }
+            } catch (PDOException $e) {
+                // Silencioso
+            }
+        }
+
+        // Validação de conflitos
+        if (empty($erros)) {
+            try {
+                $idPost = filter_input(INPUT_POST, 'id_agendamento', FILTER_VALIDATE_INT) ?? 0;
+
+                // Obter tempo de duração do serviço
+                $srvStmt = $db->prepare("SELECT tempo_duracao FROM servico WHERE id_servico = :id");
+                $srvStmt->execute([':id' => $dados['id_servico']]);
+                $srvInfo = $srvStmt->fetch();
+                $duracaoNova = $srvInfo ? (int)$srvInfo['tempo_duracao'] : 30;
+
+                // Verificar conflitos
+                $sqlConflito = "
+                    SELECT COUNT(*) AS total FROM agendamento a
+                    JOIN servico s ON a.id_servico = s.id_servico
+                    WHERE a.id_barbeiro = :id_barbeiro
+                      AND a.data_agendamento = :data_agendamento
+                      AND a.status != 'Cancelado'
+                      AND a.id_agendamento != :id_atual
+                      AND (:horario_novo < ADDTIME(a.horario, SEC_TO_TIME(s.tempo_duracao * 60))
+                           AND ADDTIME(:horario_novo, SEC_TO_TIME(:duracao_nova * 60)) > a.horario)
+                ";
+                $stmtConflito = $db->prepare($sqlConflito);
+                $stmtConflito->execute([
+                    ':id_barbeiro' => $dados['id_barbeiro'],
+                    ':data_agendamento' => $dados['data_agendamento'],
+                    ':id_atual' => $idPost,
+                    ':horario_novo' => $dados['horario'] . ':00',
+                    ':duracao_nova' => $duracaoNova
+                ]);
+                $conflito = $stmtConflito->fetch();
+
+                if ($conflito && (int)$conflito['total'] > 0) {
+                    $erros[] = 'Este barbeiro já possui um agendamento conflitante neste horário.';
+                }
+            } catch (PDOException $e) {
+                $erros[] = 'Erro ao validar conflitos de horários.';
+            }
+        }
+
+        if (empty($erros)) {
+            try {
+                $idPost = filter_input(INPUT_POST, 'id_agendamento', FILTER_VALIDATE_INT) ?? 0;
 
                 if ($idPost > 0) {
                     // UPDATE
@@ -116,7 +175,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-
 $pageTitle = $editando ? 'Editar Agendamento' : 'Novo Agendamento';
 require_once __DIR__ . '/../includes/header.php';
 ?>

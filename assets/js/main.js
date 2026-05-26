@@ -49,12 +49,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Marcar nav-link ativo baseado na URL
-    const path = window.location.pathname;
-    document.querySelectorAll('.nav-link').forEach(link => {
-        const href = link.getAttribute('href');
-        if (href && path.includes(href) && href !== '/') {
-            link.classList.add('active');
-        }
-    });
 });

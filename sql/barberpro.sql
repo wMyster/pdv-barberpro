@@ -68,6 +68,31 @@ CREATE TABLE IF NOT EXISTS agendamento (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+-- 5. USUARIO
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS usuario (
+    id_usuario   INT          NOT NULL AUTO_INCREMENT,
+    nome         VARCHAR(100) NOT NULL,
+    email        VARCHAR(150) NOT NULL,
+    senha        VARCHAR(255) NOT NULL COMMENT 'Senha criptografada com password_hash',
+    nivel        ENUM('Admin','Barbeiro') NOT NULL DEFAULT 'Barbeiro',
+    id_barbeiro  INT          NULL,
+    criado_em    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_usuario),
+    UNIQUE KEY uq_email (email),
+    CONSTRAINT fk_usr_barbeiro FOREIGN KEY (id_barbeiro) REFERENCES barbeiro(id_barbeiro) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 6. CONFIGURACAO
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS configuracao (
+    chave        VARCHAR(50)  NOT NULL,
+    valor        TEXT         NOT NULL,
+    PRIMARY KEY (chave)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 -- Dados de demonstração
 -- ------------------------------------------------------------
 INSERT INTO barbeiro (nome, especialidade) VALUES
@@ -93,3 +118,13 @@ INSERT INTO agendamento (id_cliente, id_barbeiro, id_servico, data_agendamento, 
 (3, 3, 3, CURDATE(), '11:00:00', 'Pendente'),
 (1, 1, 4, CURDATE(), '14:00:00', 'Pendente'),
 (2, 2, 5, DATE_ADD(CURDATE(), INTERVAL 1 DAY), '09:30:00', 'Pendente');
+-- Default admin password is: admin123
+INSERT INTO usuario (nome, email, senha, nivel) VALUES
+('Administrador', 'admin@barberpro.com.br', '$2y$10$k61.y7LlE9hI4m7T1u.n5OrH4YQCMGD8iHfaApkzZ81H5.iisgU9m', 'Admin');
+INSERT INTO configuracao (chave, valor) VALUES
+('nome_barbearia', 'BarberPro'),
+('telefone', '(11) 99999-9999'),
+('endereco', 'Rua das Barbearias, 123'),
+('inicio_expediente', '08:00'),
+('fim_expediente', '20:00');
+
